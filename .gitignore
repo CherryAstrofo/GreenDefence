@@ -1,0 +1,48 @@
+# ===== Unity generated =====
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# ===== Asset meta files (keep .meta of tracked assets) =====
+!/[Aa]ssets/**/*.meta
+
+# ===== Auto-generated IDE / solution files =====
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.idea/
+
+# ===== Unity crash / build artifacts =====
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# ===== Blender backup files =====
+*.blend1
+
+# ===== OS / editor junk =====
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp

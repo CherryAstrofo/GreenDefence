@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5169584826137174028
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.1389785
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0000008058879
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 6.637373
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8619069870562782473, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e2a464985688c7f44af65476bbd9e667, type: 2}
+    - target: {fileID: 919132149155446097, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      propertyPath: m_Name
+      value: Wallnut
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8986026472167317690}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -4871062395549283171}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6112233445566778894}
+  m_SourcePrefab: {fileID: 100100000, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+--- !u!1 &5440181033409109341 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: e92e3f716f134d54d97a4cbc8f7ad3e6, type: 3}
+  m_PrefabInstance: {fileID: 5169584826137174028}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8986026472167317690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5440181033409109341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 255aa08e60d6bed47b131abfb175ce9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantHealth
+  maxHealth: 25
+  deathDelay: 0.2
+  shakeDuration: 0.25
+  shakeAmplitude: 0.09
+  shakeFrequency: 34
+--- !u!114 &-4871062395549283171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5440181033409109341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5e7d2c94a1f4e83a0c6f7b2d4e8c915, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantIdle
+  breatheAmount: 0.03
+  breatheSpeed: 0.8
+  swayAngle: 1.2
+  swaySpeed: 0.6
+  twistAngle: 0.5
+  offsetPhasePerPlant: 1
+--- !u!114 &6112233445566778894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5440181033409109341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4f2a6d1b9e4f37a5d2c8b1e6f3a9c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantAnimator
+  animAssetPath: Assets/Model/plants/wallnut-pvz-garden-warfare/source/Wallnut.fbx
+  swayClipName: Sway
+  actionClipName: 
+  loopClipName: 
+  swayClip: {fileID: 0}
+  actionClip: {fileID: 0}
+  loopClip: {fileID: 0}
+  blendTime: 0.2

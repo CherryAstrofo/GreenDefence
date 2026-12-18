@@ -1,0 +1,173 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &7613688058386476933
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3.6773229
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.206
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.94522804
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8619069870562782473, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 334f34d122389a840bc1d451242bea66, type: 2}
+    - target: {fileID: -8619069870562782473, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 99036c0b4a3bd2941a9406cdd9748d0c, type: 2}
+    - target: {fileID: -8619069870562782473, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 99036c0b4a3bd2941a9406cdd9748d0c, type: 2}
+    - target: {fileID: -8619069870562782473, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0ec3ea0ceb416b649aefc0e0a031ffb2, type: 2}
+    - target: {fileID: -8619069870562782473, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 19387c53c12e4e048a34954a61084424, type: 2}
+    - target: {fileID: 919132149155446097, guid: bf164072042750d42b0109eab874888a, type: 3}
+      propertyPath: m_Name
+      value: Chomper
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bf164072042750d42b0109eab874888a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -7672162973878065515}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bf164072042750d42b0109eab874888a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -7842503196048127345}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bf164072042750d42b0109eab874888a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -6112233445566778891}
+  m_SourcePrefab: {fileID: 100100000, guid: bf164072042750d42b0109eab874888a, type: 3}
+--- !u!1 &7307135624951059156 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: bf164072042750d42b0109eab874888a, type: 3}
+  m_PrefabInstance: {fileID: 7613688058386476933}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &-7672162973878065515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7307135624951059156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 255aa08e60d6bed47b131abfb175ce9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantHealth
+  maxHealth: 8
+  deathDelay: 0.2
+  shakeDuration: 0.25
+  shakeAmplitude: 0.09
+  shakeFrequency: 34
+--- !u!114 &-7842503196048127345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7307135624951059156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a1c93e5b42d4f0e8c6a5d3b2f9e1c47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Chomper
+  localBiteDirection: {x: 0, y: 0, z: 1}
+  biteRange: 2
+  laneHalfWidth: 0.85
+  minBiteRange: 0.05
+  biteDuration: 0.45
+  swallowMoment: 0.58
+  pullInDuration: 0.16
+  pullInScale: 0.12
+  digestionDuration: 15
+  recoveryDuration: 0.8
+  idleSwayAngle: 2.5
+  idleSwaySpeed: 1.1
+  idleBreatheAmount: 0.02
+  idleBreatheSpeed: 1.4
+  windupAngle: 8
+  lungeAngle: 18
+  jawOpenAngle: 26
+  jawAxis: {x: 1, y: 0, z: 0}
+  jawBoneName: LowerJaw01
+  digestPitch: 20
+  digestSquash: 0.15
+  chewInterval: 0.7
+  chewPitch: 4
+  chewSquash: 0.02
+  chewJaw: 0.45
+  digestSwayAngle: 1.2
+  digestSwaySpeed: 0.6
+  mouthHeightRatio: 0.55
+  spawnBitePuff: 1
+  bitePuffColor: {r: 0.92, g: 0.32, b: 0.42, a: 1}
+  logCombat: 0
+--- !u!114 &-6112233445566778891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7307135624951059156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4f2a6d1b9e4f37a5d2c8b1e6f3a9c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlantAnimator
+  animAssetPath: Assets/Model/plants/chomper-pvz-garden-warfare/source/Chomper_Anim.fbx
+  swayClipName: Sway
+  actionClipName: Bite
+  loopClipName: Chew
+  swayClip: {fileID: 0}
+  actionClip: {fileID: 0}
+  loopClip: {fileID: 0}
+  blendTime: 0.18
