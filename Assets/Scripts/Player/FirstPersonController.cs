@@ -8,12 +8,19 @@ using UnityEngine.InputSystem;
 /// Player  (this script + CharacterController)
 ///  └─ Main Camera  (pitch/tilt happens here only)
 ///
-/// Controls:
+/// Controls (desktop):
 ///   W / A / S / D  -> move forward / left / back / right
 ///   Space           -> jump on foot; hold to fly once the jetpack is worn
 ///   Mouse X         -> yaw (turn whole body left / right)
 ///   Mouse Y         -> pitch (tilt camera up / down, clamped so it cannot flip)
 ///   Esc             -> release cursor; left click -> re-lock cursor
+///
+/// Controls (VR, OpenXR controllers - see VrInput for the full table):
+///   Left stick      -> move relative to the direction the headset is looking
+///   Right stick X   -> snap turn left / right (whole body yaws in steps)
+///   Right A         -> jump on foot; hold to fly once the jetpack is worn
+///   Headset pose    -> the camera is driven by TrackedPoseDriver (VrRuntime),
+///                      so mouse look and pitch are skipped in VR
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 public class FirstPersonController : MonoBehaviour
@@ -65,16 +72,30 @@ public class FirstPersonController : MonoBehaviour
              "Used by ladders and other scripted movements.")]
     [SerializeField] private bool movementLocked;
 
+    [Header("VR (OpenXR)")]
+    [Tooltip("Yaw applied by one snap turn on the right thumbstick, in degrees.")]
+    [SerializeField] private float vrSnapTurnAngle = 45f;
+
+    [Tooltip("How far the right stick must be pushed before a snap turn fires.")]
+    [SerializeField, Range(0.3f, 0.95f)] private float vrSnapTurnThreshold = 0.65f;
+
+    [Tooltip("Minimum time between two snap turns, in seconds.")]
+    [SerializeField, Min(0.05f)] private float vrSnapTurnCooldown = 0.25f;
+
     // Cached controller component.
     private CharacterController controller;
 
-    // Input actions created in code, so the script has no dependency on an .inputactions asset.
-    private InputAction moveAction;
+    // Desktop mouse look is kept local; movement, jump, fire and interact all go
+    // through VrInput, which also carries the XR controller bindings.
     private InputAction lookAction;
-    private InputAction jumpAction;
 
     // Accumulated pitch (vertical look angle). Yaw is applied directly to the body transform.
     private float pitch;
+
+    // Snap-turn state: timer enforces the cooldown, armed requires the stick to
+    // return to centre before the next turn so one push = one 45 degree step.
+    private float snapTurnTimer;
+    private bool snapTurnArmed = true;
 
     // Vertical velocity used to apply gravity while CharacterController handles ground contact.
     private Vector3 verticalVelocity;
@@ -137,47 +158,53 @@ public class FirstPersonController : MonoBehaviour
         if (cameraTransform != null && cameraTransform.parent != transform)
         {
             cameraTransform.SetParent(transform);
-            cameraTransform.localPosition = new Vector3(0f, eyeHeight, 0f);
             cameraTransform.localRotation = Quaternion.identity;
+            cameraTransform.localPosition = VrMode.Active
+                ? Vector3.zero
+                : new Vector3(0f, eyeHeight, 0f);
         }
 
-        // Start pitch from the camera's current local X rotation, then normalize it to [-180, 180].
-        pitch = cameraTransform != null ? cameraTransform.localEulerAngles.x : 0f;
-        if (pitch > 180f) pitch -= 360f;
+        if (VrMode.Active && cameraTransform != null)
+        {
+            // The headset pose now drives the camera (TrackedPoseDriver). The
+            // flat-screen eye height would be added on top of the real head
+            // height, so drop it and leave the camera at the player's feet pivot.
+            cameraTransform.localPosition = Vector3.zero;
+            cameraTransform.localRotation = Quaternion.identity;
+            pitch = 0f;
+        }
+        else
+        {
+            // Start pitch from the camera's current local X rotation, then normalize it to [-180, 180].
+            pitch = cameraTransform != null ? cameraTransform.localEulerAngles.x : 0f;
+            if (pitch > 180f) pitch -= 360f;
+        }
 
-        // --- Movement action: 2D composite bound to WASD -------------------------
-        // Vector2.x = strafe (left/right), Vector2.y = forward/back.
-        moveAction = new InputAction("Move", InputActionType.Value);
-        moveAction.AddCompositeBinding("2DVector")
-            .With("Up", "<Keyboard>/w")
-            .With("Down", "<Keyboard>/s")
-            .With("Left", "<Keyboard>/a")
-            .With("Right", "<Keyboard>/d");
-
-        // --- Look action: mouse pointer delta -----------------------------------
+        // --- Look action: mouse pointer delta (desktop only) --------------------
         // delta = pixels the pointer moved since the last frame.
         lookAction = new InputAction("Look", InputActionType.Value, "<Pointer>/delta");
-
-        // --- Jump action: Space (button, so it fires once per press) ------------
-        jumpAction = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
     }
 
     private void OnEnable()
     {
-        moveAction.Enable();
         lookAction.Enable();
-        jumpAction.Enable();
     }
 
     private void OnDisable()
     {
-        moveAction.Disable();
         lookAction.Disable();
-        jumpAction.Disable();
     }
 
     private void Start()
     {
+        // In VR there is no cursor to lock; the headset is always the aiming device.
+        if (VrMode.Active)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = false;
+            return;
+        }
+
         LockCursor(true);
     }
 
@@ -216,6 +243,15 @@ public class FirstPersonController : MonoBehaviour
 
     private void Update()
     {
+        // VR: the headset pose drives the camera, so there is no cursor to gate
+        // on and no mouse pitch to apply. Snap turn + movement only.
+        if (VrMode.Active)
+        {
+            VrLook();
+            Move();
+            return;
+        }
+
         HandleCursorLock();
 
         // Ignore look/move input while the cursor is unlocked (e.g. after pressing Esc).
@@ -230,12 +266,39 @@ public class FirstPersonController : MonoBehaviour
     }
 
     /// <summary>
+    /// VR look: yaw the whole body in fixed snap steps from the right stick.
+    /// Pitch and roll come from the headset, so they are left to the camera's
+    /// TrackedPoseDriver and never written here.
+    /// </summary>
+    private void VrLook()
+    {
+        snapTurnTimer = Mathf.Max(0f, snapTurnTimer - Time.deltaTime);
+
+        float axis = VrInput.SnapTurnAxis;
+
+        if (Mathf.Abs(axis) < 0.35f)
+        {
+            snapTurnArmed = true;
+            return;
+        }
+
+        if (!snapTurnArmed || snapTurnTimer > 0f) return;
+        if (Mathf.Abs(axis) < vrSnapTurnThreshold) return;
+
+        // Positive stick X = look right = clockwise yaw around world up.
+        transform.Rotate(Vector3.up, Mathf.Sign(axis) * vrSnapTurnAngle, Space.World);
+
+        snapTurnTimer = vrSnapTurnCooldown;
+        snapTurnArmed = false;
+    }
+
+    /// <summary>
     /// Rotate the body around world Y (yaw) and tilt only the child camera (pitch).
     /// Splitting yaw and pitch this way prevents the classic "roll over" bug.
     /// </summary>
     private void Look()
     {
-        Vector2 look = lookAction.ReadValue<Vector2>();
+        Vector2 look = VrInput.MouseLookDelta;
 
         // Yaw: turn the whole player body left/right.
         transform.Rotate(Vector3.up, look.x * mouseSensitivity);
@@ -259,14 +322,30 @@ public class FirstPersonController : MonoBehaviour
             return;
         }
 
-        Vector2 move = moveAction.ReadValue<Vector2>();
+        Vector2 move = VrInput.Move;
 
-        // The jetpack replaces the jump while it is worn: holding Space fires the thruster.
-        bool thrusting = HasJetpack && jumpAction.IsPressed();
+        // The jetpack replaces the jump while it is worn: holding Space / right A fires the thruster.
+        bool thrusting = HasJetpack && VrInput.JumpHeld;
         IsFlying = thrusting;
 
-        // Compose the desired horizontal direction from body forward and right.
-        Vector3 desired = (transform.forward * move.y + transform.right * move.x).normalized;
+        // Forward / right from the body facing. In VR the body only yaws in snap
+        // steps, so using the headset's horizontal facing makes the stick push
+        // you where you are actually looking.
+        Vector3 forward = transform.forward;
+        Vector3 right = transform.right;
+
+        if (VrMode.Active && cameraTransform != null)
+        {
+            Vector3 headForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up);
+            if (headForward.sqrMagnitude > 0.0001f)
+            {
+                forward = headForward.normalized;
+                right = Vector3.Cross(Vector3.up, forward);
+            }
+        }
+
+        // Compose the desired horizontal direction from the current facing.
+        Vector3 desired = (forward * move.y + right * move.x).normalized;
         desired *= walkSpeed * (thrusting ? jetpackAirControl : 1f);
 
         bool grounded = controller.isGrounded;
@@ -297,7 +376,7 @@ public class FirstPersonController : MonoBehaviour
 
             // Jump: one impulse per key press. Converting the requested height into an initial
             // velocity keeps the jump height identical no matter which gravity value is used.
-            if (!HasJetpack && jumpAction.WasPressedThisFrame() && (grounded || coyoteTimer > 0f))
+            if (!HasJetpack && VrInput.JumpPressed && (grounded || coyoteTimer > 0f))
             {
                 verticalVelocity.y = JumpSpeed;
                 coyoteTimer = 0f;

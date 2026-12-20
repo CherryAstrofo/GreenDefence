@@ -175,7 +175,7 @@ public class ShopHud : MonoBehaviour
         {
             if (affordable)
             {
-                actionText.text = "[E] BUY";
+                actionText.text = "[" + VrInput.InteractLabel("E") + "] BUY";
                 actionText.color = TextColor;
             }
             else

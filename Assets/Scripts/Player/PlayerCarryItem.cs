@@ -293,7 +293,7 @@ public class PlayerCarryItem : MonoBehaviour
     private void UpdatePlacement(bool visible)
     {
         if (!visible || itemTemplate == null || roofGrid == null || playerCamera == null
-            || Cursor.lockState != CursorLockMode.Locked)
+            || (!VrMode.Active && Cursor.lockState != CursorLockMode.Locked))
         {
             HideGhost();
             return;
@@ -313,8 +313,8 @@ public class PlayerCarryItem : MonoBehaviour
 
         ShowGhost(cell);
 
-        Mouse mouse = Mouse.current;
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+        // Left mouse button on desktop, right trigger in VR.
+        if (VrInput.FirePressed)
         {
             TryPlacePot();
         }

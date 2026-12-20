@@ -321,6 +321,24 @@ public class PlayerShovel : MonoBehaviour
         if (swingClock >= 0f) return;
         if (Time.timeScale <= 0f) return;
 
+        // VR: right trigger attacks a zombie, right grip digs out a plant.
+        // The same two swings, same aim ray, no cursor to wait for.
+        if (VrMode.Active)
+        {
+            wasCursorLocked = true;
+
+            if (VrInput.FirePressed)
+            {
+                StartSwing(SwingStyle.Attack);
+            }
+            else if (VrInput.AltFirePressed)
+            {
+                StartSwing(SwingStyle.Dig);
+            }
+
+            return;
+        }
+
         bool locked = Cursor.lockState == CursorLockMode.Locked;
 
         // The click that re-locks the mouse also arrives this frame; requiring the
@@ -330,16 +348,13 @@ public class PlayerShovel : MonoBehaviour
 
         if (!locked || justRelocked) return;
 
-        Mouse mouse = Mouse.current;
-        if (mouse == null) return;
-
-        // Left hand hurts zombies, right hand uproots plants: the two swings share the
-        // same aim but never the same animation.
-        if (mouse.leftButton.wasPressedThisFrame)
+        // Left click attacks, right click digs: the two swings share the same aim
+        // but never the same animation.
+        if (VrInput.FirePressed)
         {
             StartSwing(SwingStyle.Attack);
         }
-        else if (mouse.rightButton.wasPressedThisFrame)
+        else if (VrInput.AltFirePressed)
         {
             StartSwing(SwingStyle.Dig);
         }

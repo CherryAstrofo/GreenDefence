@@ -92,8 +92,8 @@ public class PlantPlacer : MonoBehaviour
 
         if (!CanPlantInput()) return;
 
-        Mouse mouse = Mouse.current;
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+        // Left mouse button on desktop, right trigger in VR.
+        if (VrInput.FirePressed)
         {
             TryPlant();
         }
@@ -225,7 +225,8 @@ public class PlantPlacer : MonoBehaviour
 
     private bool CanPlantInput()
     {
-        if (requireCursorLocked && Cursor.lockState != CursorLockMode.Locked) return false;
+        // Desktop requires the locked cursor; in VR the headset is always aiming.
+        if (!VrMode.Active && requireCursorLocked && Cursor.lockState != CursorLockMode.Locked) return false;
         return true;
     }
 

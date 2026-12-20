@@ -70,8 +70,8 @@ public class PlayerInteractor : MonoBehaviour
 
         UpdateTarget();
 
-        Keyboard keyboard = Keyboard.current;
-        if (current != null && keyboard != null && keyboard[interactKey].wasPressedThisFrame)
+        // E on the keyboard, or the left grip on a VR controller (VrInput merges both).
+        if (current != null && VrInput.InteractPressed)
         {
             current.Interact(gameObject);
         }
@@ -84,7 +84,8 @@ public class PlayerInteractor : MonoBehaviour
     private bool CanInteractNow()
     {
         if (playerCamera == null) return false;
-        if (Cursor.lockState != CursorLockMode.Locked) return false;
+        // Desktop needs the cursor locked; in VR the headset is always aiming.
+        if (!VrMode.Active && Cursor.lockState != CursorLockMode.Locked) return false;
         if (Time.timeScale <= 0f) return false;
 
         GameState state = GameState.Instance;
@@ -121,7 +122,7 @@ public class PlayerInteractor : MonoBehaviour
         {
             if (current != null && current.ShowsDefaultPrompt)
             {
-                promptUi.Show("[" + interactKey.ToString().ToUpperInvariant() + "] " + current.Prompt);
+                promptUi.Show("[" + VrInput.InteractLabel(interactKey) + "] " + current.Prompt);
             }
             else
             {

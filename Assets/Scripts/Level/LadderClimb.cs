@@ -89,7 +89,9 @@ public class LadderClimb : InteractableBase
     public bool IsClimbing => climbing;
 
     /// <summary>Verb shown next to E while the crosshair rests on the ladder.</summary>
-    public override string Prompt => "CLIMB LADDER (W/S)";
+    public override string Prompt => VrMode.Active
+        ? "CLIMB LADDER (L STICK)"
+        : "CLIMB LADDER (W/S)";
 
     public override bool CanInteract(GameObject interactor)
     {
@@ -179,7 +181,8 @@ public class LadderClimb : InteractableBase
         if (Time.timeScale <= 0f) return;
 
         // Esc released the cursor: hold position until gameplay resumes.
-        if (Cursor.lockState != CursorLockMode.Locked) return;
+        // VR has no cursor, so the headset is always in gameplay.
+        if (!VrMode.Active && Cursor.lockState != CursorLockMode.Locked) return;
 
         GameState state = GameState.Instance;
         if (state != null && state.IsDead)
@@ -188,20 +191,18 @@ public class LadderClimb : InteractableBase
             return;
         }
 
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null) return;
-
-        // E lets go. This is handled here because the crosshair may no longer point
-        // at the ladder while the body hangs on it.
-        if (keyboard.eKey.wasPressedThisFrame)
+        // E / left grip lets go. This is handled here because the crosshair may no
+        // longer point at the ladder while the body hangs on it.
+        if (VrInput.InteractPressed)
         {
             ExitClimb();
             return;
         }
 
-        float axis = 0f;
-        if (keyboard.wKey.isPressed) axis += 1f;
-        if (keyboard.sKey.isPressed) axis -= 1f;
+        // W / S on desktop, left thumbstick Y in VR (both feed VrInput.Move.y).
+        // Small deadzone so a resting analog stick does not creep up the ladder.
+        float axis = VrInput.Move.y;
+        if (Mathf.Abs(axis) < 0.2f) axis = 0f;
 
         if (Mathf.Abs(axis) > 0.01f)
         {

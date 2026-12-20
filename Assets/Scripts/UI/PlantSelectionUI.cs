@@ -286,12 +286,15 @@ public class PlantSelectionUI : MonoBehaviour
             }
         }
 
-        Mouse mouse = Mouse.current;
-        if (mouse != null && SlotCount > 1)
+        // Wheel up / Left X = previous slot, wheel down / Right B = next slot.
+        // Desktop number keys 1-9 still work unchanged.
+        if (SlotCount > 1)
         {
-            float scroll = mouse.scroll.ReadValue().y;
-            if (scroll > 0.1f) Select((selectedIndex - 1 + SlotCount) % SlotCount);
-            else if (scroll < -0.1f) Select((selectedIndex + 1) % SlotCount);
+            int step = VrInput.SlotStep;
+            if (step != 0)
+            {
+                Select((selectedIndex + step + SlotCount) % SlotCount);
+            }
         }
     }
 
@@ -422,7 +425,9 @@ public class PlantSelectionUI : MonoBehaviour
         }
 
         hintText = UiKit.CreateText(canvas.transform, "Hint",
-            "LEFT CLICK TO PLANT · 1-9 OR WHEEL TO SWITCH",
+            VrMode.Active
+                ? "TRIGGER TO PLANT · X / B TO SWITCH"
+                : "LEFT CLICK TO PLANT · 1-9 OR WHEEL TO SWITCH",
             16, new Color(0.72f, 0.76f, 0.82f, 0.9f), TextAnchor.LowerCenter);
         RectTransform hintRect = hintText.rectTransform;
         hintRect.anchorMin = new Vector2(0.5f, 0f);
@@ -602,6 +607,7 @@ public class PlantSelectionUI : MonoBehaviour
     {
         if (hintText == null) return;
 
+        bool vr = VrMode.Active;
         string text;
         if (!string.IsNullOrEmpty(statusHint))
         {
@@ -616,16 +622,22 @@ public class PlantSelectionUI : MonoBehaviour
             else
             {
                 text = itemSlotName.ToUpperInvariant() + " ×" + itemCount +
-                       " · LEFT CLICK TO PLACE · WHEEL TO SWITCH";
+                       (vr
+                           ? " · TRIGGER TO PLACE · X / B TO SWITCH"
+                           : " · LEFT CLICK TO PLACE · WHEEL TO SWITCH");
             }
         }
         else if (IsToolSelected)
         {
-            text = "LEFT CLICK TO DIG · WHEEL TO SWITCH";
+            text = vr
+                ? "TRIGGER TO ATTACK · R GRIP TO DIG · X / B TO SWITCH"
+                : "LEFT CLICK TO DIG · WHEEL TO SWITCH";
         }
         else
         {
-            text = "LEFT CLICK TO PLANT · 1-9 OR WHEEL TO SWITCH";
+            text = vr
+                ? "TRIGGER TO PLANT · X / B TO SWITCH"
+                : "LEFT CLICK TO PLANT · 1-9 OR WHEEL TO SWITCH";
         }
 
         if (hintText.text != text) hintText.text = text;

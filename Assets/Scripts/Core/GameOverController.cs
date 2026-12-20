@@ -78,8 +78,8 @@ public class GameOverController : MonoBehaviour
     {
         if (!isGameOver) return;
 
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
+        // R on the keyboard, or the left trigger on a VR controller.
+        if (VrInput.RestartPressed)
         {
             Restart();
         }
@@ -95,7 +95,8 @@ public class GameOverController : MonoBehaviour
             Time.timeScale = 0f;
         }
 
-        if (unlockCursor)
+        // VR has no cursor to release; the headset keeps rendering the overlay.
+        if (unlockCursor && !VrMode.Active)
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -198,7 +199,7 @@ public class GameOverController : MonoBehaviour
 
         // ---- Restart hint ----------------------------------------------------
         hintText = CreateText("Hint", overlay.transform, font,
-            "PRESS R TO RESTART",
+            VrMode.Active ? "PRESS L TRIGGER TO RESTART" : "PRESS R TO RESTART",
             24, new Color(0.62f, 0.66f, 0.72f, 1f), new Vector2(0f, -110f), new Vector2(900f, 40f), false);
     }
 
