@@ -38,7 +38,7 @@ HUD 上的提示文字在 VR 模式下会自动换成手柄提示（如 `[L GRIP
 
 ---
 
-## 3. 头显到手后的连接步骤（3 分钟）
+## 3. 头显到手后的连接步骤
 
 1. **打开工程**，等包解析完成。XR 包（XR Plug-in Management 4.7.0 / OpenXR 1.19.0 / XR Interaction Toolkit 3.7.0）和 Windows 的 OpenXR Loader 已由本机自动写入并启用（`Assets/XR/XRGeneralSettingsPerBuildTarget.asset`，`Init Manager On Start` 已勾选）。
 2. 菜单 `CS423 > VR > 3. VR Readiness Check` 复核：三个包 OK、OpenXR loader (Windows) OK。若不是 OK：先执行 `CS423 > VR > 1. Install XR Packages`，再执行 `CS423 > VR > 2. Enable OpenXR Loader (Windows)`（等价于在 `Edit > Project Settings > XR Plug-in Management` 的 Windows 页勾选 OpenXR）。
