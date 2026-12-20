@@ -1,103 +1,103 @@
-# GreenDefence · VR 联调说明（OpenXR）
+# GreenDefence · VR Setup Guide (OpenXR)
 
-本工程已为 VR 头显做好代码与配置准备：**有头显时自动进入 VR 模式，没有头显时保持原来的键鼠 PC 版本**，两种模式共用同一场景与同一份代码，不需要维护两个工程。
+This project is already configured for VR headsets: **it enters VR mode automatically when a headset is present and stays on the original mouse-and-keyboard PC build when none is connected**. Both modes share the same scene and the same code — there is no second project to maintain.
 
 ---
 
-## 1. 已加入的文件
+## 1. Files Added
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| `Assets/Scripts/VR/VrMode.cs` | 判断当前是否处于 VR：`XRSettings.isDeviceActive`、是否存在 `XRHMD` 输入设备（含 XR Device Simulator 的模拟 HMD）、或启动参数 `-vr-force` |
-| `Assets/Scripts/VR/VrInput.cs` | 输入统一入口：每个 InputAction 同时绑定键鼠与 OpenXR 手柄，所有玩法脚本都从这里读输入 |
-| `Assets/Scripts/VR/VrRuntime.cs` + `VrRigBootstrap.cs` | VR 运行时总控：给主相机挂 `TrackedPoseDriver`（`<XRHMD>/centerEyePosition` / `centerEyeRotation`）、请求 Floor 追踪原点（必要时自动补 1.6 m 眼高）、把 `PlayerBody` 切到 `ShadowOnly`（只留影子）、给相机挂 HUD 适配器；场景重载后自动重新应用 |
-| `Assets/Scripts/VR/VrHudAdapter.cs` | 把所有运行时创建的 `ScreenSpaceOverlay` 画布（共 7 个：HUD、商店、准星、交互提示、快捷栏、波次横幅、Game Over）自动转为 `World Space`，挂在眼前 1.4 m、宽 1.5 m 的世界空间平面上，按 `sortingOrder` 错开深度避免闪烁 |
-| `Assets/Editor/VrSetupMenu.cs` | 菜单 `CS423/VR/...`：安装 XR 包、为 Windows 启用 OpenXR Loader、VR 就绪检查、打开本说明 |
-| `Packages/manifest.json` | 已加入 `com.unity.xr.management 4.7.0`、`com.unity.xr.openxr 1.19.0`、`com.unity.xr.interaction.toolkit 3.7.0`（XRI 仅用于 XR Device Simulator，可选） |
+| `Assets/Scripts/VR/VrMode.cs` | Detects whether VR is active: `XRSettings.isDeviceActive`, presence of an `XRHMD` input device (including the simulated HMD from XR Device Simulator), or the `-vr-force` launch argument |
+| `Assets/Scripts/VR/VrInput.cs` | Single input entry point: every InputAction is bound to both keyboard/mouse and OpenXR controllers; all gameplay scripts read input from here |
+| `Assets/Scripts/VR/VrRuntime.cs` + `VrRigBootstrap.cs` | VR runtime controller: attaches a `TrackedPoseDriver` to the main camera (`<XRHMD>/centerEyePosition` / `centerEyeRotation`), requests a Floor tracking origin (adds a 1.6 m eye height if needed), switches `PlayerBody` to `ShadowOnly` (shadow only), and attaches the HUD adapter to the camera; re-applied automatically after scene reloads |
+| `Assets/Scripts/VR/VrHudAdapter.cs` | Automatically converts every runtime-created `ScreenSpaceOverlay` canvas (7 in total: HUD, shop, crosshair, interaction prompt, hotbar, wave banner, Game Over) to `World Space`, placed on a plane 1.4 m in front of the eyes and 1.5 m wide, with depth staggered by `sortingOrder` to avoid flicker |
+| `Assets/Editor/VrSetupMenu.cs` | Menu `CS423/VR/...`: install XR packages, enable the OpenXR Loader for Windows, run the VR readiness check, open this guide |
+| `Packages/manifest.json` | Adds `com.unity.xr.management 4.7.0`, `com.unity.xr.openxr 1.19.0`, and `com.unity.xr.interaction.toolkit 3.7.0` (XRI is only needed for the optional XR Device Simulator) |
 
-被修改的原脚本（只改了输入读取与光标判断，玩法逻辑不变）：
-`FirstPersonController`、`PlayerInteractor`、`PlayerShovel`、`PlantPlacer`、`PlayerCarryItem`、`LadderClimb`、`PlantSelectionUI`、`GameOverController`、`ShopHud`。
+Existing scripts modified (only input reading and cursor handling changed; gameplay logic is untouched):
+`FirstPersonController`, `PlayerInteractor`, `PlayerShovel`, `PlantPlacer`, `PlayerCarryItem`, `LadderClimb`, `PlantSelectionUI`, `GameOverController`, `ShopHud`.
 
 ---
 
-## 2. 手柄映射
+## 2. Controller Mapping
 
-| 操作 | PC 键鼠 | VR 手柄（Touch 风格布局） |
+| Action | PC (keyboard + mouse) | VR controller (Touch-style layout) |
 |---|---|---|
-| 移动 | W A S D | 左摇杆（方向跟随头部朝向） |
-| 转身 | 鼠标 X | 右摇杆 X（每次 45° 分段转身） |
-| 跳跃 / 喷气背包上升 | Space / 按住 Space | 右 A（按住即飞） |
-| 种植 / 铲子攻击僵尸 / 放花盆 | 鼠标左键 | 右扳机 Trigger |
-| 铲子铲除植物 | 鼠标右键 | 右握持 Grip |
-| 拾取 / 购买 / 爬梯 | E | 左握持 Grip |
-| 爬梯上下 | W / S | 左摇杆上 / 下（按住左 Grip 可松手） |
-| 切换快捷栏 | 1–9 / 滚轮 | 左 X（上一个）/ 右 B（下一个） |
-| Game Over 重开 | R | 左扳机 Trigger |
+| Move | W A S D | Left stick (direction follows head yaw) |
+| Turn | Mouse X | Right stick X (45° snap turn per flick) |
+| Jump / jetpack ascend | Space / hold Space | Right A (hold to fly) |
+| Plant / shovel-attack zombie / place flower pot | Left Mouse Button | Right Trigger |
+| Shovel-remove a plant | Right Mouse Button | Right Grip |
+| Pick up / buy / climb ladder | E | Left Grip |
+| Climb ladder up / down | W / S | Left stick up / down (hold Left Grip to let go) |
+| Switch hotbar slot | 1–9 / Mouse Wheel | Left X (previous) / Right B (next) |
+| Restart on Game Over | R | Left Trigger |
 
-HUD 上的提示文字在 VR 模式下会自动换成手柄提示（如 `[L GRIP] BUY`、`TRIGGER TO PLANT · X / B TO SWITCH`）。
-
----
-
-## 3. 头显到手后的连接步骤
-
-1. **打开工程**，等包解析完成。XR 包（XR Plug-in Management 4.7.0 / OpenXR 1.19.0 / XR Interaction Toolkit 3.7.0）和 Windows 的 OpenXR Loader 已由本机自动写入并启用（`Assets/XR/XRGeneralSettingsPerBuildTarget.asset`，`Init Manager On Start` 已勾选）。
-2. 菜单 `CS423 > VR > 3. VR Readiness Check` 复核：三个包 OK、OpenXR loader (Windows) OK。若不是 OK：先执行 `CS423 > VR > 1. Install XR Packages`，再执行 `CS423 > VR > 2. Enable OpenXR Loader (Windows)`（等价于在 `Edit > Project Settings > XR Plug-in Management` 的 Windows 页勾选 OpenXR）。
-3. 左侧 `XR Plug-in Management > OpenXR` → **Interaction Profiles** 点 `+`，添加你手柄对应的配置（Quest：`Oculus Touch`；Valve：`Valve Index`；PICO：`PICO` 系列）。若列表里找不到某品牌，安装对应的 OpenXR Feature 包即可。
-4. 安装头显厂商的 OpenXR Runtime：
-   - Quest（PC 串流）：Meta Quest Link 设为默认 OpenXR Runtime；
-   - Valve Index / 其他 SteamVR：SteamVR 设为默认 OpenXR Runtime；
-   - PICO：PICO 互联 / 官方串流软件。
-5. 戴上头显，点 Play。Console 出现 `[VR] Headset runtime ready. ...` 即成功；`.cs` 脚本若在 Console 报 `[VR] HUD canvas '...' -> World Space` 说明 HUD 已迁移。
-
-### Quest 一体机（Android 独立构建，可选）
-1. `File > Build Profiles` 切到 **Android**；
-2. Android 标签页的 XR Plug-in Management 同样勾选 **OpenXR**；
-3. `Project Settings > XR Plug-in Management > OpenXR` 勾选 **Meta Quest Support**（或 PICO 对应 Feature）；
-4. 添加 `Oculus Touch` Interaction Profile，`Player Settings` 里把 Graphics API 设为 **Vulkan**、关闭 Auto Graphics API；
-5. 打包 APK 安装到一体机即可（手柄映射与 PC 串流完全相同）。
+In VR mode, HUD hint text automatically switches to controller hints (e.g. `[L GRIP] BUY`, `TRIGGER TO PLANT · X / B TO SWITCH`).
 
 ---
 
-## 4. 没有头显时如何验证 VR 代码路径
+## 3. Connecting a Headset
 
-### 4.1 XR Device Simulator（编辑器内模拟 HMD + 双手柄）
-1. 确认 `CS423/VR/2` 中 XR Interaction Toolkit 为 OK；
-2. 在场景里新建空物体 → 添加组件 **XR Device Simulator**（脚本来自 XRI，命名空间 `UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation`）；
-3. Play。VrMode 会检测到 `XRSimulatedHMD` 输入设备并自动进入 VR 模式；Console 应出现 `[VR] Headset runtime ready` 与各画布的 `-> World Space` 日志；
-4. 模拟器默认键位（XRI 3.x）：HMD 移动 `WASD` + 右键拖动视角，手柄移动/旋转用 `T/Y`、`G/H` 切换左右手，`Tab` 在屏幕上的虚拟手柄面板里点按钮；用它把 `trigger`、`grip`、`primary2DAxis` 都试一遍即可验证上表的全部映射。
+1. **Open the project** and wait for package resolution to finish. The XR packages (XR Plug-in Management 4.7.0 / OpenXR 1.19.0 / XR Interaction Toolkit 3.7.0) and the Windows OpenXR Loader are already written and enabled (`Assets/XR/XRGeneralSettingsPerBuildTarget.asset`, with `Init Manager On Start` checked).
+2. Re-check with `CS423 > VR > 3. VR Readiness Check`: all three packages OK, OpenXR loader (Windows) OK. If anything is not OK: run `CS423 > VR > 1. Install XR Packages` first, then `CS423 > VR > 2. Enable OpenXR Loader (Windows)` (equivalent to ticking OpenXR on the Windows tab of `Edit > Project Settings > XR Plug-in Management`).
+3. On the left, `XR Plug-in Management > OpenXR` → **Interaction Profiles** → click `+` and add the profile matching your controllers (Quest: `Oculus Touch`; Valve: `Valve Index`; PICO: `PICO` series). If your brand is missing from the list, install the corresponding OpenXR Feature package.
+4. Install your headset vendor's OpenXR Runtime:
+   - Quest (PC streaming): set Meta Quest Link as the default OpenXR Runtime;
+   - Valve Index / other SteamVR headsets: set SteamVR as the default OpenXR Runtime;
+   - PICO: PICO Link / the official streaming app.
+5. Put on the headset and press Play. Success is confirmed by `[VR] Headset runtime ready. ...` in the Console; a Console log of `[VR] HUD canvas '...' -> World Space` means the HUD has been migrated.
 
-> 说明：模拟器本身只用于联调输入与 HUD；模拟器退出后 VrMode 自动回到 false，游戏恢复键鼠模式。
-
-### 4.2 不想装 Simulator 时
-- 直接 Play 原键鼠版本，确认行为与之前完全一致（VR 相关代码在非 VR 下全部跳过，`VrInput` 的键鼠绑定与旧代码逐项对应）。
-- 命令行参数 `-vr-force` 可强制走 VR 分支，但此时没有 HMD 设备，相机停在原点，仅用于检查代码分支，不建议日常使用。
-
----
-
-## 5. 验收清单
-
-- [ ] 非 VR 启动：键鼠操作、HUD 正常，与修改前一致。
-- [ ] VR（真机或 Simulator）启动：Console 有 `[VR] Headset runtime ready`。
-- [ ] 7 个 HUD 画布全部打印 `-> World Space`（若数量不足，等 0.2 秒后 VrHudAdapter 会自动重扫新创建的面板）。
-- [ ] 头部转动 6DoF 正常，地面物体高度正确（站在草坪上视线约 1.6 m）。
-- [ ] 左摇杆移动方向跟随视线；右摇杆 45° 分段转身；A 跳跃、持喷气背包时按住 A 上升。
-- [ ] 准星对准可交互物显示 `[L GRIP]`，左 Grip 拾取铲子/购买/上梯；右扳机种植与攻击僵尸；右 Grip 铲植物；X/B 切快捷栏。
-- [ ] Game Over 面板在 VR 中可见，左扳机重开。
+### Standalone Quest (Android build, optional)
+1. Switch `File > Build Profiles` to **Android**;
+2. On the Android tab, tick **OpenXR** under XR Plug-in Management as well;
+3. Under `Project Settings > XR Plug-in Management > OpenXR`, tick **Meta Quest Support** (or the matching PICO feature);
+4. Add the `Oculus Touch` Interaction Profile, set the Graphics API to **Vulkan** in `Player Settings`, and disable Auto Graphics API;
+5. Build the APK and install it on the headset (controller mapping is identical to PC streaming).
 
 ---
 
-## 6. 已知限制 / 可调项
+## 4. Verifying the VR Code Path Without a Headset
 
-- **没有真机测过运动控制**：本机无头显，所有 OpenXR 绑定按 Unity 官方 Input System 的通用 `XRController` 控制名编写（`primary2DAxis / trigger / grip / primaryButton / secondaryButton`），Quest Touch、Index、PICO 的默认 OpenXR profile 都映射到这些通用控制；如某个键在你的头显上无反应，只需改 `VrInput.cs` 里对应的一行绑定路径。
-- **准星与 HUD 是“头戴固定”的**：HUD 平面作为相机的子物体始终在眼前，未实现“注视某物体才出现”或空间锚定；如需更沉浸，可后续改成挂在玩家前方 2 m 的世界锚点。
-- **手感参数**：`FirstPersonController` Inspector 新增 `vrSnapTurnAngle`（45°）、`vrSnapTurnThreshold`（0.65）、`vrSnapTurnCooldown`（0.25 s）；`VrHudAdapter` 的 `hudWidthMeters / hudDistanceMeters / hudVerticalOffset` 控制 HUD 大小与距离，真机上字偏小就加大宽度或拉近。
-- **舒适项**：移动仍是瞬移式的连续移动，没有隧道视野暗角；眩晕敏感者可后续加 vignette。
-- **性能**：URP 默认 Forward 渲染；VR 建议在 `Project Settings > XR Plug-in Management > OpenXR` 关闭 HDR/MSAA，并在 URP Asset 里开启 Single-Pass Instanced。当前场景为 10×10 草坪 + 单屋顶，顶点数与 draw call 很低，无需额外批处理即可跑满头显刷新率。
-- **玩家身体**：`PlayerBody` 在 VR 中自动切换为 `ShadowOnly`（地面保留 Crazy Dave 的影子，相机内不渲染身体和头）；想隐藏整个影子可在 `PlayerBody` Inspector 手动切 `ShadowOnly` → 删除组件。
+### 4.1 XR Device Simulator (simulates HMD + two controllers in the editor)
+1. Confirm XR Interaction Toolkit shows OK in `CS423/VR/2`;
+2. Create an empty object in the scene and add the **XR Device Simulator** component (script from XRI, namespace `UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation`);
+3. Press Play. VrMode detects the `XRSimulatedHMD` input device and enters VR mode automatically; the Console should show `[VR] Headset runtime ready` and a `-> World Space` log for each canvas;
+4. Simulator default keys (XRI 3.x): move the HMD with `WASD` + right-click drag to look, move/rotate controllers with `T/Y`, switch hands with `G/H`, and click buttons in the on-screen virtual controller panel with `Tab`. Exercise `trigger`, `grip`, and `primary2DAxis` to verify every mapping in the table above.
+
+> Note: the simulator is only for testing input and HUD. Once it exits, VrMode returns to false and the game goes back to keyboard/mouse mode.
+
+### 4.2 Without the Simulator
+- Just Play the keyboard/mouse build and confirm it behaves exactly as before (all VR code is skipped outside VR; `VrInput`'s keyboard/mouse bindings match the old code one-to-one).
+- The `-vr-force` command-line argument forces the VR branch, but with no HMD device the camera stays at the origin — use it only to inspect the code path, not for daily play.
 
 ---
 
-## 7. 回滚方法
+## 5. Acceptance Checklist
 
-- 想完全回到纯 PC 版本：删掉 `Assets/Scripts/VR/` 整个文件夹与 `Assets/Editor/VrSetupMenu.cs`，把 `Packages/manifest.json` 里三行 `com.unity.xr.*` 删除即可；被修改的 8 个玩法脚本中 `VrInput` 替换回原来的 `Keyboard/Mouse` 写法（修改点见各文件注释）。
-- 不改代码也可以：不连接头显、不启用 XR Plug-in Management 中的 OpenXR，游戏就始终运行键鼠模式。
+- [ ] Non-VR launch: keyboard/mouse controls and HUD work as before the changes.
+- [ ] VR launch (real headset or Simulator): Console shows `[VR] Headset runtime ready`.
+- [ ] All 7 HUD canvases print `-> World Space` (if fewer appear, VrHudAdapter rescans for newly created panels after 0.2 s).
+- [ ] Head tracking is 6DoF and ground objects are at the right height (eye level about 1.6 m when standing on the lawn).
+- [ ] Left-stick movement follows the view direction; right-stick snap-turns 45°; A jumps, and holding A ascends when carrying the jetpack.
+- [ ] Aiming the crosshair at an interactable shows `[L GRIP]`; Left Grip picks up the shovel / buys / climbs the ladder; Right Trigger plants and attacks zombies; Right Grip removes plants; X/B switch hotbar slots.
+- [ ] The Game Over panel is visible in VR and Left Trigger restarts.
+
+---
+
+## 6. Known Limitations / Tunables
+
+- **Motion controls untested on real hardware**: no headset was available on this machine, so all OpenXR bindings are written against Unity's generic `XRController` control names (`primary2DAxis / trigger / grip / primaryButton / secondaryButton`), which the default OpenXR profiles for Quest Touch, Index, and PICO all map to. If a button does not respond on your headset, change the corresponding binding path line in `VrInput.cs`.
+- **Crosshair and HUD are head-locked**: the HUD plane is a child of the camera and always sits in front of the eyes; there is no "show on gaze" or spatial anchoring yet. For more immersion you could later anchor it to a world point 2 m ahead of the player.
+- **Feel parameters**: `FirstPersonController` gains `vrSnapTurnAngle` (45°), `vrSnapTurnThreshold` (0.65), and `vrSnapTurnCooldown` (0.25 s) in the Inspector; `VrHudAdapter`'s `hudWidthMeters / hudDistanceMeters / hudVerticalOffset` control HUD size and distance — if text looks small on the headset, increase the width or move it closer.
+- **Comfort**: movement is still continuous (non-teleport) with no tunnel-vision vignette; a vignette could be added later for motion-sensitive players.
+- **Performance**: URP uses Forward rendering by default; for VR, consider disabling HDR/MSAA under `Project Settings > XR Plug-in Management > OpenXR` and enabling Single-Pass Instanced in the URP Asset. The current scene is a 10×10 lawn plus a single roof with very low vertex and draw-call counts, so it should hit full headset refresh rate without extra batching.
+- **Player body**: `PlayerBody` automatically switches to `ShadowOnly` in VR (Crazy Dave's shadow stays on the ground while the body and head are not rendered to the camera); to hide the shadow entirely, manually change `ShadowOnly` in the `PlayerBody` Inspector → remove the component.
+
+---
+
+## 7. How to Roll Back
+
+- To return fully to the PC-only build: delete the entire `Assets/Scripts/VR/` folder and `Assets/Editor/VrSetupMenu.cs`, and remove the three `com.unity.xr.*` lines from `Packages/manifest.json`; in the 8 modified gameplay scripts, replace `VrInput` back with the original `Keyboard/Mouse` code (change points are noted in comments in each file).
+- Without touching code: simply never connect a headset and leave OpenXR disabled in XR Plug-in Management — the game then always runs in keyboard/mouse mode.

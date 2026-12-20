@@ -45,7 +45,7 @@ The `Library/` folder is not committed and will be rebuilt the first time you op
 
 ## VR Mode
 
-OpenXR is preconfigured for Windows. Connect a headset (Quest Link, SteamVR, or PICO) and press Play — the game switches to VR automatically and maps the same actions to controller sticks, triggers, and grips. Setup steps, controller mapping, and troubleshooting are in [`VR_Setup_Guide.md`](VR_Setup_Guide.md) (Chinese).
+OpenXR is preconfigured for Windows. Connect a headset (Quest Link, SteamVR, or PICO) and press Play — the game switches to VR automatically and maps the same actions to controller sticks, triggers, and grips. Setup steps, controller mapping, and troubleshooting are in [`VR_Setup_Guide.md`](VR_Setup_Guide.md).
 
 ## Project Structure
 
